@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My School Day</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+:root{--bg:#fff3d6;--card:#fff;--ink:#3b2f2f;--pri:#ff7a59;--acc:#3fb895;--mut:#f0e3c4;--warn:#e8505b;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#241f2b;--card:#352e3f;--ink:#f5ecdf;--mut:#4a4057}}
+:root[data-theme="dark"]{--bg:#241f2b;--card:#352e3f;--ink:#f5ecdf;--mut:#4a4057}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Nunito","Trebuchet MS",system-ui,sans-serif;font-size:20px}
+#app{max-width:640px;margin:0 auto;padding:10px}
+.card{background:var(--card);border-radius:24px;padding:14px;margin:8px 0;box-shadow:0 4px 0 var(--mut)}
+.top{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.av{font-size:44px;position:relative;display:inline-block}.av i{position:absolute;top:-16px;left:6px;font-size:26px;font-style:normal}.av u{position:absolute;right:-8px;bottom:0;font-size:22px;text-decoration:none}
+.coin{font-weight:800;background:#ffd24d;color:#5a3d00;border-radius:20px;padding:6px 14px}
+.meters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.m{flex:1;min-width:90px;font-size:15px}.bar{height:12px;background:var(--mut);border-radius:8px;overflow:hidden}.bar b{display:block;height:100%;background:var(--acc);transition:width .4s}.bar.low b{background:var(--warn)}
+button{font:inherit;font-weight:800;border:0;border-radius:18px;padding:14px 18px;margin:5px;background:var(--pri);color:#fff;cursor:pointer;min-height:56px;box-shadow:0 4px 0 rgba(0,0,0,.18);touch-action:manipulation}
+button:active{transform:translateY(3px);box-shadow:none}button.alt{background:var(--acc)}button.ghost{background:var(--mut);color:var(--ink)}
+.opts{display:flex;flex-wrap:wrap;justify-content:center}.opts button{font-size:28px;min-width:110px}
+.big{font-size:80px;text-align:center;margin:6px}.q{font-size:32px;text-align:center;font-weight:800;margin:6px}
+.bubble{background:var(--mut);border-radius:18px;padding:10px 14px;margin:8px 0}
+.row{display:flex;gap:6px;font-size:34px;justify-content:center}.center{text-align:center}.warn{color:var(--warn);font-weight:800}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+input{font:inherit;font-size:24px;padding:12px;border-radius:14px;border:3px solid var(--mut);width:100%;background:var(--card);color:var(--ink)}
+.room{font-size:36px;text-align:center;min-height:50px}
+canvas{width:100%;border-radius:16px;display:block;touch-action:none;background:#7bc67b}
+.dp{display:grid;grid-template-columns:repeat(3,84px);justify-content:center;user-select:none;-webkit-user-select:none}.dp button{margin:3px;font-size:28px;padding:8px}
+.bubble{display:none}.zh{font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei","Hiragino Sans GB","Noto Sans CJK SC",sans-serif}
+.mission{position:sticky;top:6px;z-index:5;display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#e8452a,#f58a2f);color:#fff;border-radius:22px;padding:12px 16px;margin:8px 0;box-shadow:0 5px 0 #b83a22;border:3px solid #fff}.mi{font-size:46px}.mission .bsay{margin:0 0 0 auto;min-height:48px;padding:8px 12px;font-size:24px}.mt{font-size:28px;font-weight:900;line-height:1.1;text-shadow:0 2px 0 rgba(0,0,0,.3)}.mu{font-size:19px;font-weight:800;text-shadow:0 1px 0 rgba(0,0,0,.3)}
+</style></head><body><div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),A=$('#app');
+let S={name:'',av:'',coins:0,own:[],worn:'',cloth:'',day:1,lv:{math:1,en:1,ms:1,zh:1,sp:1}};
+try{const x=JSON.parse(localStorage.getItem('alexis-school2'));if(x)S=Object.assign(S,x)}catch(e){}
+const save=()=>{try{localStorage.setItem('alexis-school2',JSON.stringify(S))}catch(e){}};
+let D={},K={u:0,d:0,l:0,r:0};
+const W=[['🍎','apple','epal','苹果'],['🐱','cat','kucing','猫'],['🐶','dog','anjing','狗'],['🐟','fish','ikan','鱼'],['🐦','bird','burung','鸟'],['🌞','sun','matahari','太阳'],['🌙','moon','bulan','月亮'],['📖','book','buku','书'],['🚗','car','kereta','车'],['🍌','banana','pisang','香蕉'],['💧','water','air','水'],['🌳','tree','pokok','树']];
+const LAN={en:'en-US',ms:'ms-MY',zh:'zh-CN'},LG={en:'Good morning, class!',ms:'Selamat pagi, murid-murid!',zh:'同学们好！'},SAYS={en:'Choose the right answer.',ms:'Pilih jawapan yang betul.',zh:'选一选。'};
+const EB={2:[['The ___ can fly.','bird',['fish','dog']],['I drink ___ when I am thirsty.','water',['car','tree']],['A ___ says meow.','cat',['dog','fish']],['I read a ___ in class.','book',['sun','moon']],['A ___ swims in the pond.','fish',['cat','bird']]],
+3:[['I have ___ apple.','an',['a','the']],['She ___ a book.','reads',['read','reading']],['The cats ___ sleeping.','are',['is','am']],['He ___ to school.','goes',['go','going']],['I ___ happy.','am',['is','are']]],
+4:[['The opposite of hot is ___.','cold',['warm','big']],['One mouse, two ___.','mice',['mouses','mouse']],['Yesterday I ___ to school.','went',['go','goes']],['One box, two ___.','boxes',['boxs','boxies']],['Today I run. Yesterday I ___.','ran',['runned','runs']]],
+5:[['Tom is sad. He is not ___.','happy',['angry','tall']],['Ann has 3 pens and gets 2 more. She has ___ pens.','5',['4','6']],['Birds ___ in the sky yesterday.','flew',['fly','flies']],['I am taller ___ my brother.','than',['then','that']],['She is the ___ girl in class.','tallest',['taller','tall']]]};
+const MB={3:[['Saya minum ___.','air',['buku','kereta']],['Kucing suka makan ___.','ikan',['pokok','kereta']],['Burung boleh ___.','terbang',['berlari','berenang']],['Saya membaca ___.','buku',['air','pokok']]],
+4:[['Lawan besar ialah ___.','kecil',['tinggi','panjang']],['Lawan panas ialah ___.','sejuk',['manis','besar']],['Lawan siang ialah ___.','malam',['pagi','petang']],['Lawan atas ialah ___.','bawah',['depan','kiri']]],
+5:[['Selepas Isnin ialah hari ___.','Selasa',['Rabu','Ahad']],['Satu, dua, ___, empat.','tiga',['lima','enam']],['Saya ke sekolah ___ basikal.','dengan',['pada','oleh']]]};
+const ZB={4:[['大的反义词是___。','小',['多','长']],['天上有___。','太阳',['鱼','车']],['我喝___。','水',['书','车']],['猫喜欢吃___。','鱼',['书','树']]],
+5:[['我___书。','看',['吃','跑']],['小鸟会___。','飞',['游','吃']],['他是我的___。','朋友',['苹果','太阳']]]};
+const WL={2:['banana','school','friend','teacher','pencil','rabbit'],3:['elephant','birthday','chicken','morning','rainbow','mountain'],4:['because','beautiful','library','favourite','different','together'],5:['exercise','vegetable','knowledge','neighbour','Wednesday','restaurant']};
+const ITEMS=[['👔','Uniform',20,'cloth'],['👗','Dress',25,'cloth'],['🧥','Jacket',25,'cloth'],['🎽','Sports shirt',15,'cloth'],['🎀','Ribbon',10,'hat'],['👑','Crown',30,'hat'],['🎩','Top hat',20,'hat'],['🧢','Cap',15,'hat'],['🕶️','Shades',15,'hat'],
+['🧸','Teddy',10,'toy'],['🚗','Toy car',12,'toy'],['🪀','Yo-yo',12,'toy'],['🎈','Balloon',8,'toy'],['🪁','Kite',15,'toy'],
+['✏️','Gold pencil',25,'stat'],['📏','Ruler',35,'stat'],['🖍️','Crayons',45,'stat'],['📒','Notebook',20,'stat'],
+['🪴','Plant',10,'room'],['🖼️','Picture',15,'room'],['🌈','Rainbow',25,'room'],['⭐','Star',20,'room'],['🛋️','Sofa',30,'room']];
+const IT={};ITEMS.forEach(i=>IT[i[0]]=i);
+const TABS=[['cloth','👕 Clothes'],['hat','🎀 Hats'],['toy','🧸 Toys'],['stat','✏️ Stationery'],['room','🏠 Room']];
+const sb=()=>ITEMS.filter(i=>i[3]=='stat'&&S.own.includes(i[0])).length;
+const PK=[['📚','Books'],['✏️','Pencil case'],['🍱','Lunch box'],['💧','Water bottle'],['🧸','Teddy bear']];
+const AVS=['👧🏻','👧🏽','👧🏾','👦🏻','👦🏽','🧒🏼'],KIDS=['🧒🏽','👧🏼','👦🏻','👧🏾'];
+const STEPS=[['6:45','Pack your school bag','🎒','pack'],['7:00','Wake up and breakfast','🍳','eat'],['7:30','Toilet and wash hands','🚽','toilet'],
+['8:00','Math class','➕','quiz','math',3],['8:40','Reading time','📖','read'],['9:10','English class','🔤','quiz','en',3],['10:00','Recess play time','⚽','play'],
+['10:30','Malay class','🇲🇾','quiz','ms',3],['11:10','Chinese class','🀄','quiz','zh',3],['12:00','Lunch time','🍱','eat'],['12:30','Spelling test','✏️','quiz','sp',3],
+['1:00','Class work','📝','quiz','mix',2],['1:40','Toilet break','🚽','toilet'],['3:00','Homework','🏠','quiz','math',2],['4:00','Play time at home','🛝','play'],
+['6:30','Dinner','🍚','eat'],['7:30','Brush teeth and toilet','🪥','toilet'],['8:00','Sleep time','😴','sleep']];
+const rnd=a=>a[Math.floor(Math.random()*a.length)],shuf=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(x=>x[1]);
+let VO=[];const lv=()=>{try{VO=speechSynthesis.getVoices()}catch(e){}};lv();try{speechSynthesis.onvoiceschanged=lv}catch(e){}
+function pickVoice(l){const p=l.slice(0,2),n=v=>v.lang.replace('_','-').toLowerCase();
+if(p=='ms')return VO.find(v=>n(v).startsWith('ms'))||VO.find(v=>n(v).startsWith('id'));
+if(p=='zh')return VO.find(v=>n(v)=='zh-cn')||VO.find(v=>/^(zh-(cn|hans)|cmn-(cn|hans))/.test(n(v)));
+return VO.find(v=>n(v)==l.toLowerCase())||VO.find(v=>n(v).startsWith('en'))}
+function say(t,l){try{lv();l=l||'en-US';speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t),v=pickVoice(l);if(v){u.voice=v;u.lang=v.lang}else u.lang=l;u.rate=.8;speechSynthesis.speak(u);const m=$('#vh');if(m)m.textContent=!v&&!/^en/.test(l)?'This device has no '+(l.startsWith('ms')?'Malay':'Chinese')+' voice. Add one in Settings → Text-to-speech.':''}catch(e){}}
+function gain(n){S.coins+=n;D.earned+=n;save()}
+const avh=(z)=>`<span class="av"${z?` style="font-size:${z}px"`:''}>${S.av}<i>${S.worn}</i><u>${S.cloth}</u></span>`;
+function head(){const s=STEPS[D.i];return `<div class="card"><div class="top">${avh()}<div><b>${S.name}</b><br><small>Day ${S.day} · ${s?s[0]:''}</small></div><span class="coin">🪙 ${S.coins}</span></div>
+<div class="meters"><div class="m">🍽️ Tummy<div class="bar ${D.tummy<35?'low':''}"><b style="width:${D.tummy}%"></b></div></div><div class="m">🚽 Toilet<div class="bar ${D.bl>70?'low':''}"><b style="width:${100-D.bl}%"></b></div></div>
+<button class="alt" id="wb" style="margin:0;padding:8px 12px;min-height:44px">💧 ${D.water}/6</button></div><div style="font-size:15px">🎒 ${(D.bag||[]).join(' ')||'empty'}</div>
+${D.tummy<35?'<div class="warn">Tummy is rumbling! Time to eat soon 🍽️</div>':''}${D.bl>70?'<div class="warn">You may need the toilet soon 🚽</div>':''}</div>`}
+function bindWater(){const b=$('#wb');if(b)b.onclick=()=>{if(D.water<(D.bag.includes('💧')?6:3)){D.water++;gain(1);b.textContent='💧 '+D.water+'/6';$('.coin').textContent='🪙 '+S.coins}else b.textContent=D.water<6?'🥤 Need bottle!':'💧 Full!'}}
+function start(){A.innerHTML=`<div class="card center"><div class="big">🏫</div><h2>My School Day</h2><p>What is your name?</p><input id="nm" value="${S.name||''}" placeholder="Name"><p>Pick your avatar</p><div class="opts" id="av">${AVS.map(a=>`<button class="${a==S.av?'alt':'ghost'}" data-a="${a}">${a}</button>`).join('')}</div><button id="go" style="font-size:26px">Start school! 🎒</button></div>`;
+A.querySelectorAll('#av button').forEach(b=>b.onclick=()=>{S.av=b.dataset.a;A.querySelectorAll('#av button').forEach(x=>x.className='ghost');b.className='alt'});
+$('#go').onclick=()=>{S.name=$('#nm').value.trim()||'Friend';if(!S.av)S.av=AVS[0];save();newDay()}}
+function newDay(){D={i:0,tummy:80,bl:20,water:0,earned:0,bag:[],px:272,py:560,lock:'',hint:'',mode:'',tab:'cloth'};view()}
+function next(){D.i++;D.tummy=Math.max(0,D.tummy-12);D.bl=Math.min(100,D.bl+12);view()}
+function view(){const s=STEPS[D.i];stop();if(s[3]=='sleep')return sleep();walk()}
+/* ---- world ---- */
+const T=32,MW=30*T,MH=20*T,VW=512,VH=352;
+const B={home:{x:2,y:13,w:5,h:4,c:'#e07a5f',e:'🏠',n:'Home',s:1},shop:{x:2,y:3,w:5,h:4,c:'#9b5de5',e:'🏪',n:'Shop',s:1},class:{x:12,y:2,w:7,h:5,c:'#e9b44c',e:'🏫',n:'Classroom',s:1},lib:{x:23,y:2,w:5,h:4,c:'#5fa88a',e:'📖',n:'Library',s:1},cafe:{x:23,y:10,w:5,h:4,c:'#f4a261',e:'🍱',n:'Canteen',s:1},wc:{x:12,y:10,w:3,h:3,c:'#5aa9d6',e:'🚽',n:'Toilets',s:1},park:{x:12,y:15,w:8,h:4,c:'#58b04a',e:'🛝',n:'Playground',s:0}};
+for(const k in B){const o=B[k];o.dx=o.x+(o.w>>1);o.dy=o.y+o.h}B.park.dx=16;B.park.dy=17;
+const TR=[[9,9],[9,10],[10,5],[20,9],[21,12],[8,16],[9,18],[27,17],[28,7],[20,17],[10,2],[21,6],[1,10],[1,11],[28,12],[8,5],[22,16],[7,10],[19,12]];
+const PA=[[1,8,29,1],[4,7,1,11],[15,7,1,11],[25,6,1,9],[13,13,1,1]];
+const NPC=[['🧒🏽',14,8],['👧🏼',17,8.4],['👩‍🏫',13.4,7.7],['👦🏻',16.5,16.5],['👧🏾',14,17.5]];
+const loc=s=>s[3]=='toilet'?'wc':s[3]=='read'?'lib':/Lunch/.test(s[1])?'cafe':s[3]=='eat'||s[3]=='pack'||/Homework|at home/.test(s[1])?'home':/Recess/.test(s[1])?'park':'class';
+function hit(x,y){const l=x-8,t=y-6,r=x+8,b=y+6;if(l<0||t<0||r>MW||b>MH)return 1;
+for(const k in B){const o=B[k];if(o.s&&r>o.x*T&&l<(o.x+o.w)*T&&b>o.y*T&&t<(o.y+o.h)*T)return 1}
+return TR.some(([a,c])=>r>a*T+6&&l<a*T+26&&b>c*T+6&&t<c*T+26)}
+function zone(){for(const k in B){const o=B[k];if(Math.hypot(D.px-(o.dx+.5)*T,D.py-(o.dy+.5)*T)<24)return k}return''}
+function stop(){D.mode='';K={u:0,d:0,l:0,r:0};cancelAnimationFrame(D.raf)}
+function walk(){D.mode='walk';const s=STEPS[D.i],t=B[loc(s)];
+A.innerHTML=banner(s[2],'Go to '+t.e+' '+t.n,s[1]+' · '+s[0]+' — walk there!','en')+head()+`<div class="card"><div class="bubble">👩‍🏫 ${s[2]} ${s[1]}: walk to ${t.e} ${t.n}!</div><canvas id="cv" width="${VW}" height="${VH}"></canvas><div id="hint" class="warn center">&nbsp;</div><div class="dp"><span></span><button data-d="u">⬆️</button><span></span><button data-d="l">⬅️</button><button data-d="d">⬇️</button><button data-d="r">➡️</button></div></div>`;
+A.querySelectorAll('.dp button').forEach(b=>{const d=b.dataset.d,f=v=>e=>{e.preventDefault();K[d]=v};b.onpointerdown=f(1);b.onpointerup=b.onpointerleave=b.onpointercancel=f(0);b.oncontextmenu=e=>e.preventDefault()});
+bindWater();autosay();loop()}
+function loop(){if(D.mode!='walk')return;let dx=K.r-K.l,dy=K.d-K.u;if(dx&&dy){dx*=.71;dy*=.71}
+const nx=D.px+dx*2.6,ny=D.py+dy*2.6;if(!hit(nx,D.py))D.px=nx;if(!hit(D.px,ny))D.py=ny;
+draw(performance.now());check();if(D.mode=='walk')D.raf=requestAnimationFrame(loop)}
+function check(){const z=zone(),h=$('#hint');if(!z){D.lock='';if(D.hint){D.hint='';h.innerHTML='&nbsp;'}return}
+if(z==D.lock)return;if(z=='shop'){D.lock=z;stop();return shop(leaveShop)}
+if(z==loc(STEPS[D.i])){D.lock=z;stop();return act()}
+const m=`That is the ${B[z].n}. Not now!`;if(D.hint!=m){D.hint=m;h.textContent=m}}
+function leaveShop(){D.px=(B.shop.dx+.5)*T;D.py=(B.shop.dy+.5)*T+44;D.lock='shop';walk()}
+function draw(t){const c=$('#cv');if(!c)return;const g=c.getContext('2d'),cx=Math.max(0,Math.min(MW-VW,D.px-VW/2)),cy=Math.max(0,Math.min(MH-VH,D.py-VH/2));
+g.setTransform(1,0,0,1,-cx,-cy);g.fillStyle='#7bc67b';g.fillRect(cx,cy,VW,VH);g.fillStyle='#6fb96f';for(let i=0;i<60;i++)g.fillRect((i*97%MW),(i*61%MH),4,3);
+g.fillStyle='#e8d5a5';PA.forEach(p=>g.fillRect(p[0]*T,p[1]*T,p[2]*T,p[3]*T));
+g.textAlign='center';const tg=loc(STEPS[D.i]);
+for(const k in B){const o=B[k],X=o.x*T,Y=o.y*T,w=o.w*T,h=o.h*T;
+if(o.s){g.fillStyle=o.c;g.fillRect(X,Y,w,h);g.fillStyle='rgba(0,0,0,.18)';g.fillRect(X,Y,w,12);g.fillStyle='#5b3a29';g.fillRect((o.dx)*T+4,(o.dy-1)*T+6,24,26)}
+else{g.fillStyle=o.c;g.fillRect(X,Y,w,h);g.globalAlpha=.4;g.fillStyle='#fff';g.fillRect(X+4,Y+4,w-8,h-8);g.globalAlpha=1}
+g.fillStyle='#fff';g.font='bold 12px sans-serif';g.fillText(o.n,X+w/2,Y+(o.s?10:16));g.font='34px serif';g.fillText(o.e,X+w/2,Y+h/2+14)}
+g.font='28px serif';TR.forEach(([a,b])=>g.fillText('🌳',a*T+16,b*T+28));
+NPC.forEach((n,i)=>g.fillText(n[0],n[1]*T,n[2]*T+Math.sin(t/300+i)*2));
+const o=B[tg],X=(o.dx+.5)*T,Y=(o.dy+.5)*T;g.strokeStyle='#ff7a59';g.lineWidth=4;g.beginPath();g.arc(X,Y,18+Math.sin(t/200)*3,0,7);g.stroke();g.font='24px serif';g.fillText('⬇️',X,Y-22+Math.sin(t/150)*4);
+g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.ellipse(D.px,D.py+8,11,5,0,0,7);g.fill();
+g.font='30px serif';g.fillText(S.av,D.px,D.py+8);g.font='18px serif';g.fillText(S.worn,D.px,D.py-14);g.font='15px serif';g.fillText(S.cloth,D.px+9,D.py+12);
+const d=Math.hypot(X-D.px,Y-D.py);if(d>70){const a=Math.atan2(Y-D.py,X-D.px);g.save();g.translate(D.px+Math.cos(a)*34,D.py+Math.sin(a)*34);g.rotate(a);g.fillStyle='#ff7a59';g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(12,0);g.lineTo(-6,-9);g.lineTo(-6,9);g.closePath();g.fill();g.stroke();g.restore()}
+g.setTransform(1,0,0,1,0,0);g.fillStyle='rgba(232,69,42,.95)';g.fillRect(0,0,VW,32);g.fillStyle='#fff';g.font='bold 19px sans-serif';g.fillText('Go to '+o.e+' '+o.n,VW/2,23)}
+addEventListener('keydown',e=>{const m={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(m&&D.mode=='walk'){e.preventDefault();K[m]=1}});
+addEventListener('keyup',e=>{const m={ArrowUp:'u',w:'u',ArrowDown:'d',s:'d',ArrowLeft:'l',a:'l',ArrowRight:'r',d:'r'}[e.key];if(m)K[m]=0});
+/* ---- activities ---- */
+const clean=s=>s.replace(/\(.*?\)/g,'').replace(/[^\p{L}\p{N}\s.,!?’']/gu,' ').replace(/\s+/g,' ').trim();
+const banner=(i,t,u,l)=>{l=l||'en';const sp=clean(l=='en'?t+'. '+u:u);return `<div class="mission"><div class="mi">${i}</div><div><div class="mt">${t}</div><div class="mu">${u}</div></div><button class="ghost bsay" data-t="${sp}" data-l="${LAN[l]}">🔊</button></div>`};
+function autosay(){const b=$('.bsay');if(b)setTimeout(()=>say(b.dataset.t,b.dataset.l),350)}
+document.addEventListener('click',e=>{const b=e.target.closest('.bsay');if(b)say(b.dataset.t,b.dataset.l)});
+function scene(s,lang,extra){return banner(s[2],s[1],extra||LG[lang||'en'],lang)+head()+`<div class="card"><div class="row">👩‍🏫 ${KIDS.join(' ')}</div><div class="bubble">👩‍🏫 ${extra||LG[lang||'en']}</div><div id="stage"></div></div>`}
+function act(){const s=STEPS[D.i],t=s[3],sub=s[4];D.mode='act';
+const fin=h=>{$('#stage').innerHTML=h+'<div class="center"><button id="n">Next ▶</button></div>';$('#n').onclick=next};
+if(t=='pack')pack();
+else if(t=='eat'){A.innerHTML=scene(s,'en','Time to eat! Eating gives you energy.');$('#stage').innerHTML='<div class="center"><div class="big">🍽️</div><button id="b">Eat yummy food 😋</button></div>';$('#b').onclick=()=>{const nl=/Lunch/.test(s[1])&&!D.bag.includes('🍱');D.tummy=nl?65:100;gain(nl?0:3);fin(`<div class="center big">${nl?'😟':'😋'}</div><div class="center">${nl?'Oh no, you forgot your lunch box! Only a small snack.':'Yum! Tummy is full. +3 🪙'}</div>`)}}
+else if(t=='toilet'){A.innerHTML=scene(s,'en','Please use the toilet and wash your hands.');$('#stage').innerHTML='<div class="center"><div class="big">🚽</div><button id="b">Go to toilet</button></div>';$('#b').onclick=()=>{$('#stage').innerHTML='<div class="center big">🧼</div><div class="center"><button id="b2">Wash hands 🫧</button></div>';$('#b2').onclick=()=>{D.bl=0;gain(2);fin('<div class="center big">✨</div><div class="center">Clean hands! +2 🪙</div>')}}}
+else if(t=='read'){const r=rnd([['en','The cat sat on the mat.'],['ms','Saya suka makan epal.'],['zh','我喜欢小猫。']]);A.innerHTML=scene(s,r[0],'Let’s read together!');$('#stage').innerHTML=`<div class="q">${r[1]}</div><div class="center"><button class="ghost" id="sp">🔊 Help me read</button><button id="b">I read it! ✔️</button></div>`;$('#stage').insertAdjacentHTML('beforeend','<div id="vh" class="warn center" style="font-size:15px"></div>');$('#sp').onclick=()=>say(r[1],LAN[r[0]]);$('#b').onclick=()=>{gain(3);fin('<div class="center big">📚</div><div class="center">Great reading! +3 🪙</div>')}}
+else if(t=='play'){const bn=Math.min(3,S.own.filter(e=>IT[e]&&IT[e][3]=='toy').length);A.innerHTML=scene(s,'en','Time to play! What do you want to do?');$('#stage').innerHTML=`<div class="opts">${['🛝 Slide','⚽ Ball','🎨 Draw','🧩 Puzzle'].map(x=>`<button class="alt">${x}</button>`).join('')}</div>`;$('#stage').querySelectorAll('button').forEach(b=>b.onclick=()=>{gain(2+bn);fin(`<div class="center big">${b.textContent.split(' ')[0]}</div><div class="center">So much fun! +${2+bn} 🪙${bn?' (toy bonus!)':''}</div>`)})}
+else quiz(s);bindWater();autosay()}
+function pack(){const s=STEPS[D.i];A.innerHTML=scene(s,'en','Pack your school bag! What will you need today?');
+const draw=()=>{$('#stage').innerHTML=`<div class="opts">${PK.map(([e,n])=>`<button class="${D.bag.includes(e)?'alt':'ghost'}" data-e="${e}">${e}<br><small>${n}</small></button>`).join('')}</div><div class="center"><button id="ok">I’m ready! 🎒</button></div>`;
+$('#stage').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{const e=b.dataset.e;D.bag=D.bag.includes(e)?D.bag.filter(x=>x!=e):[...D.bag,e];draw()});
+$('#ok').onclick=()=>{const toy=D.bag.includes('🧸');D.bag=D.bag.filter(x=>x!='🧸');gain(D.bag.length);$('#stage').innerHTML=`<div class="center big">🎒</div><div class="center">Bag packed: ${D.bag.join(' ')||'nothing!'}${toy?'<br>Teddy stays home 🧸':''}<br>+${D.bag.length} 🪙</div><div class="center"><button id="n">Walk to school ▶</button></div>`;$('#n').onclick=next}};draw()}
+/* ---- questions ---- */
+function opts(c,f){const o=new Set([c]);while(o.size<3)o.add(f());return shuf([...o])}
+function mkMath(l){const M=[10,20,30,50,100][l-1],R=n=>Math.floor(Math.random()*n)+1;let p,c,say;
+if(l>=4&&Math.random()<.4){const a=rnd([2,5,10]),b=R(l==4?5:10);c=a*b;p=`${a} × ${b} = ?`;say=`${a} times ${b}`}
+else{const add=Math.random()<.5,bl=l>=3&&Math.random()<.4;let a,b;
+if(add){a=R(M-1);b=R(M-a);c=bl?b:a+b;p=bl?`${a} + ? = ${a+b}`:`${a} + ${b} = ?`;say=bl?`${a} plus what makes ${a+b}?`:`${a} plus ${b}`}
+else{a=R(M);b=R(a);c=bl?b:a-b;p=bl?`${a} − ? = ${a-b}`:`${a} − ${b} = ?`;say=bl?`${a} minus what makes ${a-b}?`:`${a} minus ${b}`}}
+return{p,say,o:opts(c,()=>Math.max(0,c+rnd([-3,-2,-1,1,2,3]))).map(String),c:String(c),l:'en-US'}}
+function wr(t){const i=1+Math.floor(Math.random()*(t.length-2));return Math.random()<.5?t.slice(0,i)+t[i+1]+t[i]+t.slice(i+2):t.slice(0,i)+rnd('aeioustrn'.split(''))+t.slice(i+1)}
+function ml(w,k,sub){const t=w[k],i=Math.floor(Math.random()*t.length),c=t[i];return{p:w[0]+' '+t.slice(0,i)+'_'+t.slice(i+1),say:sub=='en'?'Which letter is missing?':'Huruf apa yang hilang?',o:opts(c,()=>rnd('abcdeghiklmnoprstu'.split('')))}}
+function mk(sub,l){l=Math.max(1,Math.min(5,l));if(sub=='math')return mkMath(l);const w=rnd(W),ot=shuf(W.filter(x=>x!=w));let q;
+if(sub=='sp'){if(l==1)q={p:w[0],say:'Which is the right spelling?',o:opts(w[1],()=>wr(w[1])),c:w[1]};else{const t=rnd(WL[l]);q={p:'🎧',say:'Listen. '+t+'. Which is the right spelling?',o:opts(t,()=>wr(t)),c:t}}q.l='en-US';return q}
+if(sub=='en')q=l==1?Object.assign(ml(w,1,'en'),{c:null}):null;
+if(sub=='en'&&l==1){const m=ml(w,1,'en');q=Object.assign(m,{c:w[1][m.p.indexOf('_')-3]})}
+else if(sub=='en')q=pk(EB[l]);
+else if(sub=='ms')q=l==1?{p:w[0],say:SAYS.ms,o:shuf([w[2],ot[0][2],ot[1][2]]),c:w[2]}:l==2?(()=>{const m=ml(w,2,'ms');return Object.assign(m,{c:w[2][m.p.indexOf('_')-3]})})():pk(MB[l]);
+else q=l==1?{p:w[0],say:SAYS.zh,o:shuf([w[3],ot[0][3],ot[1][3]]),c:w[3]}:l==2?{p:w[3],say:SAYS.zh,o:shuf([w[0],ot[0][0],ot[1][0]]),c:w[0]}:l==3?(()=>{const i=Math.floor(Math.random()*10);return{p:'一二三四五六七八九十'[i]+' = ?',say:SAYS.zh,o:opts(String(i+1),()=>String(1+Math.floor(Math.random()*10))),c:String(i+1)}})():pk(ZB[l]);
+q.l=LAN[sub];return q}
+function pk(B){const q=rnd(B);return{p:q[0],o:shuf([q[1],...q[2]]),c:q[1]}}
+function quiz(s){const sub=s[4],n=s[5],lang=sub=='ms'?'ms':sub=='zh'?'zh':'en';let done=0;
+A.innerHTML=scene(s,lang,{en:'Tap the right answer! Press 🔊 to hear it.',ms:'Pilih jawapan yang betul! (Tap the right answer.)',zh:'选一选！(Tap the right answer.)',sp:'Press 🔊, listen, and tap the right spelling!',math:'Tap the right answer! Press 🔊 to hear it.',mix:'Class work: tap the right answer!'}[sub]);
+const ask=()=>{const ss=sub=='mix'?rnd(['en','ms','zh','math']):sub,lv=Math.min(5,(S.lv[ss]||1)+done),q=mk(ss,lv);
+$('#stage').innerHTML=`<div class="center">Question ${done+1} of ${n} · Level ${'⭐'.repeat(lv)}</div><div class="${q.p.length>3?'q':'big'}">${q.p}</div><div class="center"><button class="ghost" id="sp">🔊 Read it to me</button></div><div class="opts">${q.o.map(x=>`<button data-v="${x}">${x}</button>`).join('')}</div>`;
+$('#stage').insertAdjacentHTML('beforeend','<div id="vh" class="warn center" style="font-size:15px"></div>');$('#sp').onclick=()=>say((q.say||q.p.replace('___','…'))+' '+q.o.join(', '),q.l);
+$('#stage').querySelectorAll('.opts button').forEach(b=>b.onclick=()=>{if(b.dataset.v==q.c){const cc=(D.bag.includes('✏️')?3:1)+sb();gain(cc);done++;$('#stage').innerHTML=`<div class="center big">🌟</div><div class="center">Correct! +${cc} 🪙${D.bag.includes('✏️')?'':' (no pencil case!)'}</div><div class="center"><button id="n">${done<n?'Next question ▶':'Finish ▶'}</button></div>`;
+$('#n').onclick=()=>{if(done<n)ask();else{if(sub!='mix'){S.lv[sub]=Math.min(5,(S.lv[sub]||1)+1);save()}next()}}}else{b.className='ghost shake';b.disabled=true}})};ask()}
+/* ---- shop & sleep ---- */
+function shop(back){D.mode='shop';const draw=()=>{const L=ITEMS.filter(i=>i[3]==D.tab);
+A.innerHTML=head()+`<div class="card center"><h3>🏪 Welcome, ${S.name}!</h3>${avh(70)}<div class="room">${S.own.filter(e=>IT[e]&&(IT[e][3]=='toy'||IT[e][3]=='room')).join(' ')}</div><div><small>✏️ Stationery bonus: +${sb()} 🪙 per correct answer · 🧸 Toys: bonus at home play time</small></div><div class="opts">${TABS.map(([k,n])=>`<button class="${k==D.tab?'alt':'ghost'}" data-t="${k}" style="font-size:16px;min-width:0">${n}</button>`).join('')}</div>
+<div class="opts" id="it">${L.map(([e,n,p,t])=>{const o=S.own.includes(e),w=S.cloth==e||S.worn==e;return `<button class="${o?'alt':'ghost'}" data-e="${e}" style="font-size:36px;min-width:96px">${e}<br><small>${n}<br>${o?(w?'Wearing ✔':t=='cloth'||t=='hat'?'Wear':'Owned'):'🪙 '+p}</small></button>`}).join('')}</div><div id="msg" class="warn">&nbsp;</div><button id="bk" class="alt">Leave shop ⬅️</button></div>`;
+A.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{D.tab=b.dataset.t;draw()});
+A.querySelectorAll('#it button').forEach(b=>b.onclick=()=>{const[e,,p,t]=IT[b.dataset.e];if(S.own.includes(e)){if(t=='cloth')S.cloth=S.cloth==e?'':e;if(t=='hat')S.worn=S.worn==e?'':e}else if(S.coins>=p){S.coins-=p;S.own.push(e);if(t=='cloth')S.cloth=e;if(t=='hat')S.worn=e}else{b.classList.add('shake');$('#msg').textContent='Not enough coins yet! Keep learning ⭐';return}save();draw()});
+$('#bk').onclick=back;bindWater()};draw()}
+function sleep(){D.mode='';if(!D.slept){D.slept=1;gain((D.water>=6?10:0)+(D.tummy>=35?5:0))}
+A.innerHTML=head()+`<div class="card center"><div class="big">🌙</div><h3>Good night, ${S.name}!</h3><p>Today you earned 🪙 ${D.earned}</p><p>${D.water>=6?'💧 You drank enough water! +10':'💧 Try to drink 6 cups tomorrow!'}</p><p>${D.tummy>=35?'🍽️ Your tummy stayed happy! +5':'🍽️ Remember to eat on time tomorrow!'}</p><button id="sh" class="alt">🏪 Go shopping</button><br><button id="zz" style="font-size:22px">Sleep 😴 and start a new day</button></div>`;
+$('#sh').onclick=()=>shop(sleep);$('#zz').onclick=()=>{S.day++;save();newDay()};bindWater()}
+function tagZh(){const w=document.createTreeWalker(A,NodeFilter.SHOW_TEXT),L=[];let n;while(n=w.nextNode())if(/[\u3400-\u9fff]/.test(n.nodeValue)&&!(n.parentNode.classList&&n.parentNode.classList.contains('zh')))L.push(n);
+L.forEach(n=>{const f=document.createDocumentFragment();n.nodeValue.split(/([\u3000-\u303f\u3400-\u9fff\uff00-\uffef]+)/).forEach((p,i)=>{if(!p)return;if(i%2){const s=document.createElement('span');s.lang='zh-CN';s.className='zh';s.textContent=p;f.appendChild(s)}else f.appendChild(document.createTextNode(p))});n.parentNode.replaceChild(f,n)})}
+new MutationObserver(tagZh).observe(A,{childList:true,subtree:true});
+S.name&&S.av?newDay():start();
+</script></body></html>
